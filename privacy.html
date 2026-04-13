@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TobyScan — Privacy Policy</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+      color: #1a1a1a;
+      line-height: 1.75;
+      background: #fff;
+    }
+    h1 { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+    .effective { font-size: 14px; color: #666; margin-bottom: 36px; }
+    h2 { font-size: 17px; font-weight: 700; margin-top: 40px; margin-bottom: 8px; }
+    p, li { font-size: 15px; color: #333; margin: 0 0 12px; }
+    ul { padding-left: 20px; margin: 0 0 12px; }
+    li { margin-bottom: 6px; }
+    a { color: #E91E8C; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .disclaimer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e5e5;
+      font-size: 12px;
+      color: #999;
+      line-height: 1.6;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0d0d0d; color: #f0f0f0; }
+      p, li { color: #ccc; }
+      h1, h2 { color: #f0f0f0; }
+      .effective { color: #888; }
+      .disclaimer { color: #666; border-top-color: #2a2a2a; }
+    }
+  </style>
+</head>
+<body>
+  <h1>TobyScan Privacy Policy</h1>
+  <p class="effective">Effective date: April 13, 2026</p>
+
+  <p>TobyScan ("the app", "we") is a Pokemon TCG collection manager for iOS. This policy describes what information we collect, why we collect it, and how it is protected.</p>
+
+  <h2>Information We Collect</h2>
+  <ul>
+    <li><strong>Account information:</strong> Your email address when you register with email and password, or your Apple ID when you use Sign in with Apple. When using Apple Sign In, Apple may share a name and email (or a relay email address) at your discretion. We store only the user ID and email — never your password.</li>
+    <li><strong>Collection data:</strong> The Pokemon cards you add to your collections, including card names, variants, quantities, condition, purchase price, notes, and grading information (e.g. PSA 10). This is your data and belongs to you.</li>
+    <li><strong>Price alert settings:</strong> If you configure a price alert, we store the card ID and your target price threshold.</li>
+    <li><strong>Push notification token:</strong> If you enable price alerts and grant notification permission, we store an Expo push token to deliver those alerts to your device.</li>
+  </ul>
+
+  <h2>Information We Do Not Collect</h2>
+  <ul>
+    <li><strong>Card scan images:</strong> All scanning is processed entirely on your device using on-device OCR (Google ML Kit). No photos or images are uploaded to any server at any time.</li>
+    <li><strong>Location data:</strong> The app does not access or store your location.</li>
+    <li><strong>Analytics or crash reporting:</strong> We do not integrate any analytics SDKs (no Firebase Analytics, no Mixpanel, no Sentry). Error information stays on your device.</li>
+    <li><strong>Microphone, contacts, or other sensors:</strong> The app does not request access to these.</li>
+  </ul>
+
+  <h2>How We Use Your Information</h2>
+  <p>Your information is used solely to provide the app's features: displaying your card collection, tracking portfolio value over time, and sending price alerts you have explicitly requested. We do not sell, rent, share, or disclose your data to advertisers or unaffiliated third parties.</p>
+
+  <h2>Data Storage and Processors</h2>
+  <p>Your account and collection data is stored in <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase</a>, a PostgreSQL database service hosted on AWS infrastructure in the United States. Supabase acts as a data processor under our control. All data is encrypted in transit using TLS and encrypted at rest.</p>
+  <p>Card catalog data (~18,000 Pokemon card records) is cached locally on your device in a SQLite database. This is public reference data sourced from the <a href="https://pokemontcg.io" target="_blank" rel="noopener">Pokemon TCG API</a> and contains no personal information.</p>
+
+  <h2>Camera Access</h2>
+  <p>The app requests camera access to scan the printed text on Pokemon cards using on-device machine learning. Images captured by the camera are processed locally and immediately discarded — they are never stored on the device beyond the moment of processing, and are never transmitted to any server.</p>
+
+  <h2>Data Retention and Deletion</h2>
+  <p>Your account data is retained for as long as you maintain an account with us. To permanently delete your account and all associated data (collections, owned cards, price alerts, and push tokens), send an email to <a href="mailto:tobyn.dieckman@gmail.com">tobyn.dieckman@gmail.com</a> with the subject line <strong>"Delete my TobyScan account"</strong>. We will process your request and confirm deletion within 30 days.</p>
+
+  <h2>Children's Privacy</h2>
+  <p>TobyScan is not directed at children under the age of 13. We do not knowingly collect personal information from children under 13. If you believe a child under 13 has provided personal information through the app, please contact us and we will delete it promptly.</p>
+
+  <h2>Changes to This Policy</h2>
+  <p>If we make material changes to this privacy policy, we will update the effective date at the top of this page. Continued use of the app after changes are posted constitutes your acceptance of the updated policy.</p>
+
+  <h2>Contact</h2>
+  <p>Questions, concerns, or data requests:<br>
+  <a href="mailto:tobyn.dieckman@gmail.com">tobyn.dieckman@gmail.com</a></p>
+
+  <div class="disclaimer">
+    TobyScan is an independent app and is not affiliated with, endorsed by, or sponsored by The Pokémon Company International, Nintendo, Game Freak, or any of their subsidiaries or affiliates. Pokémon and all related names are trademarks of their respective owners.
+  </div>
+</body>
+</html>
