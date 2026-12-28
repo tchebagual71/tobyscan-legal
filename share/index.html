@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b6yf9gAtrB/oDC73Iy54npw/ATwW4doJ/Du7zEF9Cq8='; style-src 'sha256-3UBTHXDP5zPAfBkRIRojR89iR14U3ExJadA9DlMHD2k='; connect-src https://srphbxmdaxxgjrccxuvt.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<title>Shared collection · TobyScan</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #F5F6F8; --surface: #FFFFFF; --sunken: #ECEEF2; --border: rgba(15,18,28,.12); --field: #7A8191;
+  --text: #12141A; --text2: #4F5666; --text3: #626979; --accent: #6D48F2; --accent-text: #5A36DB;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B0C10; --surface: #14161C; --sunken: #07080B; --border: rgba(255,255,255,.12); --field: #767D8C;
+    --text: #F4F5F7; --text2: #A9AFBC; --text3: #8A91A0; --accent: #7350F7; --accent-text: #AE9CFF;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 1rem/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 44rem; margin: 0 auto; padding: 1.5rem max(1rem, env(safe-area-inset-right)) 2.5rem max(1rem, env(safe-area-inset-left)); }
+h1, h2, p, ul { margin: 0; }
+h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.kicker { color: var(--text2); font-weight: 600; margin-bottom: .25rem; }
+.count { color: var(--text2); margin-top: .375rem; }
+.open { margin-top: 1rem; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .625rem 1.25rem;
+  border: 0; border-radius: .75rem; background: var(--accent); color: #fff; font: inherit; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.hint { margin-top: .5rem; color: var(--text3); font-size: .875rem; }
+.tools { display: grid; gap: .75rem; margin: 1.5rem 0 .75rem; }
+.tools label { display: block; margin-bottom: .25rem; font-size: .875rem; font-weight: 600; color: var(--text2); }
+@media (min-width: 34rem) { .tools { grid-template-columns: 1fr 12rem; } }
+input, select {
+  width: 100%; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--field); border-radius: .625rem;
+  background: var(--surface); color: var(--text); font: inherit;
+}
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.group { margin-top: 1.25rem; }
+.group h2 { display: flex; justify-content: space-between; gap: 1rem; margin: 0 .25rem .5rem; font-size: 1rem; }
+.group h2 span:last-child { color: var(--text2); font-weight: 400; font-size: .875rem; white-space: nowrap; }
+ul { list-style: none; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: .875rem; }
+li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .625rem .875rem; }
+li + li { border-top: 1px solid var(--border); }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.detail { color: var(--text2); font-size: .875rem; }
+.qty { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.message { padding: 3rem 0; text-align: center; }
+.message h1 { font-size: 1.375rem; }
+.message p { margin: .5rem auto 1.25rem; max-width: 26rem; color: var(--text2); }
+.notice { margin-top: 1rem; padding: .75rem 1rem; border-radius: .75rem; background: var(--sunken); color: var(--text2); }
+.empty { padding: 2rem 0; text-align: center; color: var(--text2); }
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text3); font-size: .8125rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <section id="message" class="message" role="status">
+      <h1 id="message-title">Loading collection…</h1>
+      <p id="message-body"></p>
+      <button id="retry" class="button" type="button" hidden>Try again</button>
+    </section>
+
+    <div id="content" hidden>
+      <header>
+        <p id="kicker" class="kicker"></p>
+        <h1 id="name" tabindex="-1"></h1>
+        <p id="count" class="count"></p>
+        <p class="open"><a id="open" class="button">Open in TobyScan</a></p>
+        <p class="hint">The button needs the TobyScan app installed on this device.</p>
+      </header>
+      <p id="notice" class="notice" hidden>Some card details could not be loaded. Reload the page to try again.</p>
+      <div id="tools" class="tools" role="search">
+        <div>
+          <label for="search">Search</label>
+          <input id="search" type="search" placeholder="Name, set, number or variant" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="sort">Sort cards by</label>
+          <select id="sort">
+            <option value="number">Number</option>
+            <option value="name">Name</option>
+            <option value="quantity">Quantity</option>
+          </select>
+        </div>
+      </div>
+      <p id="matches" class="sr" role="status"></p>
+      <div id="groups"></div>
+    </div>
+    <noscript><p class="message">Turn on JavaScript to see this collection.</p></noscript>
+  </main>
+  <footer>TobyScan is an independent collection tracker and is not affiliated with, endorsed by, or sponsored by any card publisher.</footer>
+</div>
+
+<script>
+(function () {
+  'use strict'
+  var SUPABASE_URL = "https://srphbxmdaxxgjrccxuvt.supabase.co"
+  var ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNycGhieG1kYXh4Z2pyY2N4dXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxOTAyMTksImV4cCI6MjA5MDc2NjIxOX0.-vFqA-PEREh5zODnj9ybBHZu2kbnp0hS7WAKX0bCkxc"
+  var PAGE_SIZE = 1000
+  var LOOKUP_CHUNK = 100
+  var TIMEOUT_MS = 20000
+
+  var $ = function (id) { return document.getElementById(id) }
+  var collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
+  var groups = []
+  var loadId = 0
+
+  function readLink() {
+    var hash = new URLSearchParams(location.hash.slice(1))
+    var query = new URLSearchParams(location.search)
+    var token = hash.get('t') || query.get('t') || ''
+    return {
+      token: /^[A-Za-z0-9_-]{8,128}$/.test(token) ? token : null,
+      wishlist: (hash.get('w') || query.get('w')) === '1',
+    }
+  }
+
+  // This page never shows the franchise's name, also where catalogue or user text has it
+  function clean(text) {
+    return String(text == null ? '' : text)
+      .normalize('NFC')
+      .replace(/pok[eé]mon(['’]s)?/gi, '')
+      .replace(/pok[eé]dex/gi, 'Index')
+      .replace(/\bdex\b/gi, 'Index')
+      .replace(/\s+/g, ' ')
+      .trim()
+  }
+
+  function plural(n) { return n.toLocaleString() + (n === 1 ? ' card' : ' cards') }
+
+  async function api(path, body) {
+    var controller = new AbortController()
+    var timer = setTimeout(function () { controller.abort() }, TIMEOUT_MS)
+    try {
+      var res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+        method: body ? 'POST' : 'GET',
+        headers: Object.assign({ apikey: ANON_KEY }, body ? { 'Content-Type': 'application/json' } : {}),
+        body: body ? JSON.stringify(body) : undefined,
+        credentials: 'omit',
+        signal: controller.signal,
+      })
+      if (!res.ok) throw new Error('HTTP ' + res.status)
+      return await res.json()
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  async function fetchCards(token) {
+    var rows = []
+    for (;;) {
+      var page = await api(
+        'rpc/get_shared_collection_cards?order=card_id,variant&limit=' + PAGE_SIZE + '&offset=' + rows.length,
+        { p_token: token }
+      )
+      // The server may cap pages below PAGE_SIZE, so only an empty page is the end
+      if (page.length === 0) return rows
+      rows = rows.concat(page)
+    }
+  }
+
+  /** Names and sets from the public catalogue. `failed` when any lookup did not work. */
+  async function fetchDetails(rows) {
+    var ids = Array.from(new Set(rows.map(function (r) { return r.card_id })))
+    var chunks = []
+    for (var i = 0; i < ids.length; i += LOOKUP_CHUNK) chunks.push(ids.slice(i, i + LOOKUP_CHUNK))
+    var details = new Map()
+    var failed = false
+    await Promise.all(chunks.map(async function (chunk) {
+      // Quoted, because some ids contain characters such as "!" and "?"
+      var list = chunk.map(function (id) { return '"' + id.replace(/(["\\])/g, '\\$1') + '"' }).join(',')
+      try {
+        var cards = await api('cards?select=id,name,set_number,set_id,sets(name,release_date)&id=in.' + encodeURIComponent('(' + list + ')'))
+        cards.forEach(function (card) { details.set(card.id, card) })
+      } catch (e) {
+        failed = true
+      }
+    }))
+    return { details: details, failed: failed }
+  }
+
+  var VARIANT_ALIASES = { holofoil: 'Holo', 'reverse holofoil': 'Reverse Holo' }
+
+  function buildGroups(rows, details) {
+    var bySet = new Map()
+    rows.forEach(function (row) {
+      var card = details.get(row.card_id)
+      var set = card && card.sets
+      var key = card ? card.set_id : ''
+      if (!bySet.has(key)) {
+        bySet.set(key, {
+          name: card ? clean(set && set.name) || 'Unnamed set' : 'Other cards',
+          released: (set && set.release_date) || '',
+          cards: [],
+        })
+      }
+      var variant = clean(row.variant) || 'Normal'
+      var item = {
+        name: (card && clean(card.name)) || 'Card ' + clean(row.card_id),
+        number: (card && card.set_number) || '',
+        variant: VARIANT_ALIASES[variant.toLowerCase()] || variant,
+        quantity: row.quantity,
+      }
+      item.haystack = fold([item.name, bySet.get(key).name, item.number, '#' + item.number, item.variant].join(' '))
+      bySet.get(key).cards.push(item)
+    })
+    // Newest sets first; cards without details last
+    return Array.from(bySet.values()).sort(function (a, b) {
+      return a.released === b.released ? collator.compare(a.name, b.name) : a.released < b.released ? 1 : -1
+    })
+  }
+
+  function fold(text) { return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() }
+
+  function sum(cards) { return cards.reduce(function (n, c) { return n + c.quantity }, 0) }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag)
+    if (className) node.className = className
+    if (text !== undefined) node.textContent = text
+    return node
+  }
+
+  function renderList() {
+    var words = fold($('search').value).split(/\s+/).filter(Boolean)
+    var sort = $('sort').value
+    var byNumber = function (a, b) { return collator.compare(a.number, b.number) || collator.compare(a.name, b.name) }
+    var compare = {
+      number: byNumber,
+      name: function (a, b) { return collator.compare(a.name, b.name) || byNumber(a, b) },
+      quantity: function (a, b) { return b.quantity - a.quantity || byNumber(a, b) },
+    }[sort]
+    var out = document.createDocumentFragment()
+    var shown = 0
+    groups.forEach(function (group) {
+      var cards = group.cards.filter(function (card) {
+        return words.every(function (word) { return card.haystack.indexOf(word) >= 0 })
+      }).sort(compare)
+      if (cards.length === 0) return
+      var total = sum(cards)
+      shown += total
+      var section = el('section', 'group')
+      var heading = el('h2')
+      heading.append(el('span', '', group.name), el('span', '', plural(total)))
+      var list = el('ul')
+      list.setAttribute('role', 'list') // Safari drops list semantics with list-style: none
+      cards.forEach(function (card) {
+        var item = el('li')
+        var text = el('div')
+        text.append(
+          el('div', 'name', card.name),
+          el('div', 'detail', [card.number && '#' + card.number, card.variant].filter(Boolean).join(' · '))
+        )
+        var qty = el('div', 'qty')
+        var mark = el('span', '', '×' + card.quantity)
+        mark.setAttribute('aria-hidden', 'true')
+        qty.append(mark, el('span', 'sr', 'Quantity ' + card.quantity))
+        item.append(text, qty)
+        list.append(item)
+      })
+      section.append(heading, list)
+      out.append(section)
+    })
+    if (shown === 0) out.append(el('p', 'empty', groups.length ? 'No cards match your search.' : 'There are no cards here yet.'))
+    $('groups').replaceChildren(out)
+    $('matches').textContent = words.length ? plural(shown) + ' found' : ''
+  }
+
+  function showMessage(title, body, canRetry) {
+    $('content').hidden = true
+    $('message').hidden = false
+    $('message-title').textContent = title
+    $('message-body').textContent = body
+    $('retry').hidden = !canRetry
+    document.title = title + ' · TobyScan'
+  }
+
+  async function load() {
+    var id = ++loadId
+    var link = readLink()
+    if (!link.token) {
+      showMessage('This link is incomplete', 'Ask the person who shared it to send the full link again.', false)
+      return
+    }
+    showMessage('Loading collection…', '', false)
+    try {
+      var found = await api('rpc/get_shared_collection', { p_token: link.token })
+      if (id !== loadId) return
+      var collection = found[0]
+      if (!collection) {
+        showMessage('Collection not found', 'This link may have been turned off by its owner, or it may have a typing mistake.', false)
+        return
+      }
+      var rows = await fetchCards(link.token)
+      var result = await fetchDetails(rows)
+      if (id !== loadId) return
+
+      // Servers without migration 011 do not say; the link does
+      var isWishlist = typeof collection.is_wishlist === 'boolean' ? collection.is_wishlist : link.wishlist
+      var name = clean(collection.name) || (isWishlist ? 'Wishlist' : 'Collection')
+      groups = buildGroups(rows, result.details)
+      $('kicker').textContent = isWishlist ? 'Wishlist — cards I’m looking for' : 'Shared collection'
+      $('name').textContent = name
+      $('count').textContent = plural(sum(rows))
+      $('open').href = 'tobyscan://shared/' + encodeURIComponent(link.token)
+      $('notice').hidden = !result.failed
+      $('tools').hidden = rows.length === 0
+      $('search').value = ''
+      document.title = name + ' · TobyScan'
+      renderList()
+      $('message').hidden = true
+      $('content').hidden = false
+      $('name').focus({ preventScroll: true })
+    } catch (e) {
+      if (id !== loadId) return
+      showMessage('Could not load this collection', 'Check your connection and try again.', true)
+    }
+  }
+
+  $('search').addEventListener('input', renderList)
+  $('sort').addEventListener('change', renderList)
+  $('retry').addEventListener('click', load)
+  window.addEventListener('hashchange', load)
+  load()
+})()
+</script>
+</body>
+</html>
