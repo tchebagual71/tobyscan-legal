@@ -2,13 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b6yf9gAtrB/oDC73Iy54npw/ATwW4doJ/Du7zEF9Cq8='; style-src 'sha256-3UBTHXDP5zPAfBkRIRojR89iR14U3ExJadA9DlMHD2k='; connect-src https://srphbxmdaxxgjrccxuvt.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gxVfBHvOMrMWh9Kb/bYI/njEx9bTyqwSrM0O/1nM/1U='; style-src 'sha256-D3QvV6hmCwUsUpg/QPWxHoH1lcwDciumDi7bXJkrwwI='; connect-src https://srphbxmdaxxgjrccxuvt.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
 <title>Shared collection · TobyScan</title>
+<meta name="description" content="A trading card collection shared from TobyScan. See every card, its variant and what it is worth.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TobyScan">
+<meta property="og:title" content="A shared card collection">
+<meta property="og:description" content="See every card, its variant and what it is worth.">
+<meta property="og:image" content="https://tchebagual71.github.io/tobyscan-legal/share/icon.png">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -33,6 +40,10 @@ h1, h2, p, ul { margin: 0; }
 h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .kicker { color: var(--text2); font-weight: 600; margin-bottom: .25rem; }
 .count { color: var(--text2); margin-top: .375rem; }
+.value { margin-top: .75rem; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.value small { display: block; font-size: .875rem; font-weight: 400; color: var(--text2); }
+.price { display: block; font-weight: 400; font-size: .875rem; color: var(--text2); }
+.qty { text-align: right; }
 .open { margin-top: 1rem; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .625rem 1.25rem;
@@ -80,6 +91,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
         <p id="kicker" class="kicker"></p>
         <h1 id="name" tabindex="-1"></h1>
         <p id="count" class="count"></p>
+        <p id="value" class="value" hidden></p>
         <p class="open"><a id="open" class="button">Open in TobyScan</a></p>
         <p class="hint">The button needs the TobyScan app installed on this device.</p>
       </header>
@@ -95,6 +107,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
             <option value="number">Number</option>
             <option value="name">Name</option>
             <option value="quantity">Quantity</option>
+            <option value="value">Value</option>
           </select>
         </div>
       </div>
@@ -103,7 +116,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     </div>
     <noscript><p class="message">Turn on JavaScript to see this collection.</p></noscript>
   </main>
-  <footer>TobyScan is an independent collection tracker and is not affiliated with, endorsed by, or sponsored by any card publisher.</footer>
+  <footer>TobyScan is an independent collection tracker and is not affiliated with, endorsed by, or sponsored by any card publisher. Prices are market estimates for information only.</footer>
 </div>
 
 <script>
@@ -180,23 +193,31 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     var chunks = []
     for (var i = 0; i < ids.length; i += LOOKUP_CHUNK) chunks.push(ids.slice(i, i + LOOKUP_CHUNK))
     var details = new Map()
+    var prices = new Map()
     var failed = false
     await Promise.all(chunks.map(async function (chunk) {
       // Quoted, because some ids contain characters such as "!" and "?"
       var list = chunk.map(function (id) { return '"' + id.replace(/(["\\])/g, '\\$1') + '"' }).join(',')
       try {
-        var cards = await api('cards?select=id,name,set_number,set_id,sets(name,release_date)&id=in.' + encodeURIComponent('(' + list + ')'))
+        var cards = await api('cards?select=id,name,set_number,set_id,tcgplayer_market_price,sets(name,release_date)&id=in.' + encodeURIComponent('(' + list + ')'))
         cards.forEach(function (card) { details.set(card.id, card) })
       } catch (e) {
         failed = true
       }
+      // Prices per variant are a bonus: without them the card's main price is used
+      try {
+        var priced = await api('card_variant_prices?select=card_id,variant,market&card_id=in.' + encodeURIComponent('(' + list + ')'))
+        priced.forEach(function (row) { prices.set(row.card_id + '|' + row.variant, Number(row.market)) })
+      } catch (e) { /* main price only */ }
     }))
-    return { details: details, failed: failed }
+    return { details: details, prices: prices, failed: failed }
   }
 
-  var VARIANT_ALIASES = { holofoil: 'Holo', 'reverse holofoil': 'Reverse Holo' }
+  var VARIANT_ALIASES = { holofoil: 'Holo', 'holo rare': 'Holo', 'reverse holofoil': 'Reverse Holo' }
 
-  function buildGroups(rows, details) {
+  function money(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }
+
+  function buildGroups(rows, details, prices) {
     var bySet = new Map()
     rows.forEach(function (row) {
       var card = details.get(row.card_id)
@@ -216,6 +237,9 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
         variant: VARIANT_ALIASES[variant.toLowerCase()] || variant,
         quantity: row.quantity,
       }
+      var each = prices.get(row.card_id + '|' + item.variant)
+      if (each == null && card && card.tcgplayer_market_price != null) each = Number(card.tcgplayer_market_price)
+      item.price = each == null || isNaN(each) ? null : each
       item.haystack = fold([item.name, bySet.get(key).name, item.number, '#' + item.number, item.variant].join(' '))
       bySet.get(key).cards.push(item)
     })
@@ -228,6 +252,8 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
   function fold(text) { return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() }
 
   function sum(cards) { return cards.reduce(function (n, c) { return n + c.quantity }, 0) }
+
+  function worth(cards) { return cards.reduce(function (n, c) { return n + (c.price || 0) * c.quantity }, 0) }
 
   function el(tag, className, text) {
     var node = document.createElement(tag)
@@ -244,6 +270,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
       number: byNumber,
       name: function (a, b) { return collator.compare(a.name, b.name) || byNumber(a, b) },
       quantity: function (a, b) { return b.quantity - a.quantity || byNumber(a, b) },
+      value: function (a, b) { return (b.price || 0) - (a.price || 0) || byNumber(a, b) },
     }[sort]
     var out = document.createDocumentFragment()
     var shown = 0
@@ -256,7 +283,8 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
       shown += total
       var section = el('section', 'group')
       var heading = el('h2')
-      heading.append(el('span', '', group.name), el('span', '', plural(total)))
+      var groupWorth = worth(cards)
+      heading.append(el('span', '', group.name), el('span', '', plural(total) + (groupWorth > 0 ? ' · ' + money(groupWorth) : '')))
       var list = el('ul')
       list.setAttribute('role', 'list') // Safari drops list semantics with list-style: none
       cards.forEach(function (card) {
@@ -270,6 +298,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
         var mark = el('span', '', '×' + card.quantity)
         mark.setAttribute('aria-hidden', 'true')
         qty.append(mark, el('span', 'sr', 'Quantity ' + card.quantity))
+        if (card.price != null) qty.append(el('span', 'price', money(card.price) + (card.quantity > 1 ? ' each' : '')))
         item.append(text, qty)
         list.append(item)
       })
@@ -313,7 +342,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
       // Servers without migration 011 do not say; the link does
       var isWishlist = typeof collection.is_wishlist === 'boolean' ? collection.is_wishlist : link.wishlist
       var name = clean(collection.name) || (isWishlist ? 'Wishlist' : 'Collection')
-      groups = buildGroups(rows, result.details)
+      groups = buildGroups(rows, result.details, result.prices)
+      var total = groups.reduce(function (n, g) { return n + worth(g.cards) }, 0)
+      $('value').hidden = total <= 0
+      $('value').replaceChildren(
+        document.createTextNode(money(total)),
+        el('small', '', isWishlist ? 'to buy them all at today’s market prices' : 'estimated market value')
+      )
       $('kicker').textContent = isWishlist ? 'Wishlist — cards I’m looking for' : 'Shared collection'
       $('name').textContent = name
       $('count').textContent = plural(sum(rows))
