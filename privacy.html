@@ -42,23 +42,24 @@
 </head>
 <body>
   <h1>TobyScan Privacy Policy</h1>
-  <p class="effective">Effective date: April 13, 2026</p>
+  <p class="effective">Effective date: December 28, 2026</p>
 
-  <p>TobyScan ("the app", "we") is a Pokemon TCG collection manager for iOS. This policy describes what information we collect, why we collect it, and how it is protected.</p>
+  <p>TobyScan ("the app", "we") is a trading card collection manager for iOS. This policy describes what information we collect, why we collect it, and how it is protected.</p>
 
   <h2>Information We Collect</h2>
   <ul>
     <li><strong>Account information:</strong> Your email address when you register with email and password, or your Apple ID when you use Sign in with Apple. When using Apple Sign In, Apple may share a name and email (or a relay email address) at your discretion. We store only the user ID and email — never your password.</li>
-    <li><strong>Collection data:</strong> The Pokemon cards you add to your collections, including card names, variants, quantities, condition, purchase price, notes, and grading information (e.g. PSA 10). This is your data and belongs to you.</li>
+    <li><strong>Collection data:</strong> The trading cards you add to your collections, including card names, variants, quantities, condition, purchase price, notes, and any folders or decks you organise them into. If you import a CSV file, it is read on your device and only the cards you confirm are added to your collection. This is your data and belongs to you.</li>
     <li><strong>Price alert settings:</strong> If you configure a price alert, we store the card ID and your target price threshold.</li>
-    <li><strong>Push notification token:</strong> If you enable price alerts and grant notification permission, we store an Expo push token to deliver those alerts to your device.</li>
+    <li><strong>Push notification token:</strong> If you enable price alerts and grant notification permission, we store a push token for your device so those alerts can be delivered.</li>
   </ul>
 
   <h2>Information We Do Not Collect</h2>
   <ul>
     <li><strong>Card scan images:</strong> All scanning is processed entirely on your device using on-device OCR (Google ML Kit). No photos or images are uploaded to any server at any time.</li>
     <li><strong>Location data:</strong> The app does not access or store your location.</li>
-    <li><strong>Analytics or crash reporting:</strong> We do not integrate any analytics SDKs (no Firebase Analytics, no Mixpanel, no Sentry). Error information stays on your device.</li>
+    <li><strong>Advertising or tracking:</strong> The app contains no advertising and does not track you across other apps or websites.</li>
+    <li><strong>Our own analytics or crash reporting:</strong> We do not run any analytics or crash-reporting service of our own. See "Google ML Kit" below for the limited diagnostic data Google's text-recognition library may send to Google.</li>
     <li><strong>Microphone, contacts, or other sensors:</strong> The app does not request access to these.</li>
   </ul>
 
@@ -67,13 +68,17 @@
 
   <h2>Data Storage and Processors</h2>
   <p>Your account and collection data is stored in <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase</a>, a PostgreSQL database service hosted on AWS infrastructure in the United States. Supabase acts as a data processor under our control. All data is encrypted in transit using TLS and encrypted at rest.</p>
-  <p>Card catalog data (~18,000 Pokemon card records) is cached locally on your device in a SQLite database. This is public reference data sourced from the <a href="https://pokemontcg.io" target="_blank" rel="noopener">Pokemon TCG API</a> and contains no personal information.</p>
+  <p><strong>Push notifications:</strong> price alerts are delivered through Expo's push notification service and Apple's Push Notification service. They receive your device's push token and the text of the alert (the card name and price), and nothing else from your account.</p>
+  <p><strong>Sign in with Apple:</strong> if you choose it, Apple handles the sign-in and tells us only the identifier and email address described above.</p>
+  <p><strong>Google ML Kit:</strong> card text is recognised on your device by Google's ML Kit library. Your card images never leave the device, but the library may send Google limited usage and diagnostic data (such as device and app identifiers, performance figures and error reports), as described in <a href="https://developers.google.com/ml-kit/terms" target="_blank" rel="noopener">Google's ML Kit terms</a>. We do not receive this data.</p>
+  <p><strong>Card catalogue:</strong> card reference data (about 21,000 card records) is downloaded to your device from public card-data sources (<a href="https://pokemontcg.io" target="_blank" rel="noopener">pokemontcg.io</a> and a public mirror hosted on GitHub) and cached in a local database. Card images load from those sources' servers. These requests contain no account information, though like any internet request they reveal your IP address to the server.</p>
+  <p><strong>Shared collections:</strong> if you turn on sharing for a collection, anyone with the link can see that collection's name and the cards in it. They cannot see your email, notes or prices paid. You can turn sharing off at any time.</p>
 
   <h2>Camera Access</h2>
-  <p>The app requests camera access to scan the printed text on Pokemon cards using on-device machine learning. Images captured by the camera are processed locally and immediately discarded — they are never stored on the device beyond the moment of processing, and are never transmitted to any server.</p>
+  <p>The app requests camera access to scan the printed text on trading cards using on-device machine learning. Images captured by the camera are processed locally and immediately discarded — they are never stored on the device beyond the moment of processing, and are never transmitted to any server.</p>
 
   <h2>Data Retention and Deletion</h2>
-  <p>Your account data is retained for as long as you maintain an account with us. To permanently delete your account and all associated data (collections, owned cards, price alerts, and push tokens), send an email to <a href="mailto:tobyn.dieckman@gmail.com">tobyn.dieckman@gmail.com</a> with the subject line <strong>"Delete my TobyScan account"</strong>. We will process your request and confirm deletion within 30 days.</p>
+  <p>Your account data is retained for as long as you maintain an account with us. You can permanently delete your account and all associated data (collections, owned cards, folders, price alerts, and push tokens) at any time in the app: <strong>Settings → Account → Delete account</strong>. Deletion takes effect immediately and cannot be undone. If you cannot use the app, you can instead send an email to <a href="mailto:tobyn.dieckman@gmail.com">tobyn.dieckman@gmail.com</a> with the subject line <strong>"Delete my TobyScan account"</strong>. We will process your request and confirm deletion within 30 days.</p>
 
   <h2>Children's Privacy</h2>
   <p>TobyScan is not directed at children under the age of 13. We do not knowingly collect personal information from children under 13. If you believe a child under 13 has provided personal information through the app, please contact us and we will delete it promptly.</p>
