@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gxVfBHvOMrMWh9Kb/bYI/njEx9bTyqwSrM0O/1nM/1U='; style-src 'sha256-D3QvV6hmCwUsUpg/QPWxHoH1lcwDciumDi7bXJkrwwI='; connect-src https://srphbxmdaxxgjrccxuvt.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zDJ9UUh6MM+vHd+cicisjvoz6UNRiKq+NnjrYxEDx1E='; style-src 'sha256-D3QvV6hmCwUsUpg/QPWxHoH1lcwDciumDi7bXJkrwwI='; connect-src https://srphbxmdaxxgjrccxuvt.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -92,7 +92,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
         <h1 id="name" tabindex="-1"></h1>
         <p id="count" class="count"></p>
         <p id="value" class="value" hidden></p>
-        <p class="open"><a id="open" class="button">Open in TobyScan</a></p>
+        <p class="open"><a id="open" class="button">Open in TobyScan</a> <a id="get" class="button" hidden>Get TobyScan</a></p>
         <p class="hint">The button needs the TobyScan app installed on this device.</p>
       </header>
       <p id="notice" class="notice" hidden>Some card details could not be loaded. Reload the page to try again.</p>
@@ -116,7 +116,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     </div>
     <noscript><p class="message">Turn on JavaScript to see this collection.</p></noscript>
   </main>
-  <footer>TobyScan is an independent collection tracker and is not affiliated with, endorsed by, or sponsored by any card publisher. Prices are market estimates for information only.</footer>
+  <footer>TobyScan is an independent collection tracker and is not affiliated with, endorsed by, or sponsored by any card publisher.<span id="priceNote"> Prices are market estimates for information only.</span></footer>
 </div>
 
 <script>
@@ -131,6 +131,9 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
   var $ = function (id) { return document.getElementById(id) }
   var collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
   var groups = []
+  // Set once the app is on the App Store; until then the button stays hidden
+  var APP_STORE_URL = ''
+  var valueSort = document.querySelector('#sort option[value="value"]')
   var loadId = 0
 
   function readLink() {
@@ -343,6 +346,12 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
       var isWishlist = typeof collection.is_wishlist === 'boolean' ? collection.is_wishlist : link.wishlist
       var name = clean(collection.name) || (isWishlist ? 'Wishlist' : 'Collection')
       groups = buildGroups(rows, result.details, result.prices)
+      // The owner can share what they have without what it is worth (migration 014; older servers do not say)
+      var showValue = collection.show_value !== false
+      if (!showValue) groups.forEach(function (g) { g.cards.forEach(function (c) { c.price = null }) })
+      if (showValue && !valueSort.parentNode) $('sort').append(valueSort)
+      if (!showValue) { valueSort.remove(); $('sort').value = 'number' }
+      $('priceNote').hidden = !showValue
       var total = groups.reduce(function (n, g) { return n + worth(g.cards) }, 0)
       $('value').hidden = total <= 0
       $('value').replaceChildren(
@@ -369,6 +378,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 
   $('search').addEventListener('input', renderList)
   $('sort').addEventListener('change', renderList)
+  if (APP_STORE_URL) { $('get').href = APP_STORE_URL; $('get').hidden = false }
   $('retry').addEventListener('click', load)
   window.addEventListener('hashchange', load)
   load()
